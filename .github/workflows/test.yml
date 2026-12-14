@@ -1,0 +1,29 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  differential:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: generation is deterministic
+        run: |
+          python3 gen.py
+          git diff --exit-code disasm.bf
+
+      - name: demo listing matches reference
+        run: |
+          python3 run.py demo.ch8 | diff - demo.lst
+
+      - name: all 65536 opcodes match reference
+        run: |
+          for s in $(seq 0 1792 65535); do
+            python3 test.py 1792 1 "$s" || exit 1
+          done
