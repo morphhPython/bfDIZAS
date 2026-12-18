@@ -27,3 +27,22 @@ jobs:
           for s in $(seq 0 1792 65535); do
             python3 test.py 1792 1 "$s" || exit 1
           done
+
+      - name: analysis layer selftest (python and brainfuck decoders)
+        run: |
+          python3 selftest.py
+          python3 selftest.py --bf
+
+      - name: analysis CLI smoke
+        run: |
+          python3 analyze.py demo.ch8 --decoder py --funcs
+          python3 analyze.py demo.ch8 --decoder py --decompile > /dev/null
+          python3 analyze.py demo.ch8 --decoder py --cfg > /dev/null
+          python3 analyze.py demo.ch8 --decoder py --calls > /dev/null
+          python3 analyze.py demo.ch8 --decoder py --json > /dev/null
+          python3 analyze.py demo.ch8 --decoder py --stats
+          python3 analyze.py demo.ch8 --decoder py --emulate
+          python3 emulator.py demo.ch8 --cycles 2000
+          python3 analyze.py demo.ch8 --decoder py --diff demo.ch8
+          python3 analyze.py demo.ch8 --decoder py --asm "202=LD VA, 07" --linear | grep -q "LD VA, 07"
+          python3 -c "import tui, chip8; assert chip8.assemble('LD V0, 05') == 0x6005"
